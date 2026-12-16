@@ -1,0 +1,48 @@
+{
+  "type": "Feature",
+  "properties": {
+    "operator_id": "Operator -001",
+    "site_id": "CMP-001",
+    "metro_locality": "SFO Bay area",
+    "center_point": {
+      "latitude": 37.2857994,
+      "longitude": -121.9446373
+    },
+    "geographic_bounds": {
+      "south": 37.2826581,
+      "west": -121.9575119,
+      "north": 37.2889406,
+      "east": -121.9317627
+    },
+    "coordination_contact": "Mike Miller | Mike.Miller@example.com | 555-312-6545",
+    "effective_from": "2026-12-16",
+    "effective_to": "2026-12-24"
+  },
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -121.957512,
+          37.282658
+        ],
+        [
+          -121.957512,
+          37.288941
+        ],
+        [
+          -121.931763,
+          37.288941
+        ],
+        [
+          -121.931763,
+          37.282658
+        ],
+        [
+          -121.957512,
+          37.282658
+        ]
+      ]
+    ]
+  }
+}
