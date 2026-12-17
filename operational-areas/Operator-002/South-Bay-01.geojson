@@ -1,0 +1,48 @@
+{
+  "type": "Feature",
+  "properties": {
+    "operator_id": "Operator-002",
+    "site_id": "South Bay -01",
+    "metro_locality": "SFO Bay area",
+    "center_point": {
+      "latitude": 37.4440627,
+      "longitude": -122.1514893
+    },
+    "geographic_bounds": {
+      "south": 37.4388837,
+      "west": -122.1720886,
+      "north": 37.4492417,
+      "east": -122.1308899
+    },
+    "coordination_contact": "John Smith | john.smith@example.com | 555-312-6545",
+    "effective_from": "2026-12-16",
+    "effective_to": "2026-12-18"
+  },
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -122.172089,
+          37.438884
+        ],
+        [
+          -122.172089,
+          37.449242
+        ],
+        [
+          -122.13089,
+          37.449242
+        ],
+        [
+          -122.13089,
+          37.438884
+        ],
+        [
+          -122.172089,
+          37.438884
+        ]
+      ]
+    ]
+  }
+}
