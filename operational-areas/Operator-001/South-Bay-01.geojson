@@ -5,16 +5,16 @@
     "site_id": "South Bay -01",
     "metro_locality": "SFO Bay area",
     "center_point": {
-      "latitude": 37.4454243,
-      "longitude": -122.1528625
+      "latitude": 37.4437895,
+      "longitude": -122.1583557
     },
     "geographic_bounds": {
-      "south": 37.4307052,
-      "west": -122.202301,
-      "north": 37.4601434,
-      "east": -122.1034241
+      "south": 37.4331589,
+      "west": -122.1981812,
+      "north": 37.4544202,
+      "east": -122.1185303
     },
-    "coordination_contact": "John smith | john.smith@example. om | 555-312-6545",
+    "coordination_contact": "John Smith | john.smith@example.com | 555-312-6545",
     "effective_from": "2026-12-16",
     "effective_to": "2026-12-18"
   },
@@ -23,24 +23,24 @@
     "coordinates": [
       [
         [
-          -122.202301,
-          37.430705
+          -122.198181,
+          37.433159
         ],
         [
-          -122.202301,
-          37.460143
+          -122.198181,
+          37.45442
         ],
         [
-          -122.103424,
-          37.460143
+          -122.11853,
+          37.45442
         ],
         [
-          -122.103424,
-          37.430705
+          -122.11853,
+          37.433159
         ],
         [
-          -122.202301,
-          37.430705
+          -122.198181,
+          37.433159
         ]
       ]
     ]
