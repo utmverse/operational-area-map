@@ -9,6 +9,8 @@
   <style>
     :root { --panel:rgba(255,255,255,.97); --text:#172033; --muted:#64748b; --line:#e2e8f0; --accent:#2563eb; --overlap:#f97316; }
     * { box-sizing:border-box; }
+    [hidden] { display:none !important; }
+    .visually-hidden { position:absolute !important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
     html,body,#map { height:100%; margin:0; }
     body { font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; color:var(--text); overflow:hidden; }
     #map { background:#e2e8f0; }
@@ -23,8 +25,22 @@
     .stat { background:#f8fafc; border:1px solid #eef2f7; border-radius:10px; padding:10px 12px; }
     .stat strong { display:block; font-size:20px; }
     .stat span { color:var(--muted); font-size:11px; }
-    .body { padding:14px 20px 18px; max-height:58vh; overflow:auto; }
-    .section-title { font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:9px; }
+    .search { padding:14px 20px; border-bottom:1px solid var(--line); }
+    .search-field { position:relative; }
+    .search-icon { position:absolute; left:12px; top:50%; width:16px; height:16px; margin-top:-8px; color:var(--muted); pointer-events:none; }
+    .search-input { display:block; width:100%; height:40px; margin:0; padding:0 40px 0 36px; font:inherit; font-size:13px; color:var(--text); background:#fff; border:1px solid #7f8ea3; border-radius:10px; outline:none; appearance:none; -webkit-appearance:none; transition:border-color .15s, box-shadow .15s; }
+    .search-input::placeholder { color:var(--muted); opacity:1; }
+    .search-input::-webkit-search-cancel-button, .search-input::-webkit-search-decoration { -webkit-appearance:none; appearance:none; }
+    .search-input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(37,99,235,.15); outline:2px solid transparent; outline-offset:2px; }
+    .search-input:disabled { background:#f8fafc; border-color:var(--line); cursor:not-allowed; }
+    .search-clear { position:absolute; right:6px; top:50%; width:28px; height:28px; margin-top:-14px; display:inline-flex; align-items:center; justify-content:center; padding:0; border:0; border-radius:7px; background:transparent; color:var(--muted); cursor:pointer; transition:background-color .15s, color .15s; }
+    .search-clear:hover { background:#f1f5f9; color:var(--text); }
+    .search-clear:focus-visible { outline:2px solid transparent; outline-offset:2px; color:var(--text); box-shadow:0 0 0 3px rgba(37,99,235,.25); }
+    .body { padding:14px 20px 18px; max-height:calc(58vh - 69px); overflow:auto; }
+    .section-head { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:9px; }
+    .section-title { font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); }
+    .search-status { font-size:11px; font-weight:600; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
+    .search-empty { margin-bottom:8px; padding:14px 12px; border:1px dashed #cbd5e1; border-radius:11px; background:#f8fafc; color:#475569; font-size:12px; line-height:1.5; overflow-wrap:anywhere; }
     .area { width:100%; text-align:left; font:inherit; color:inherit; background:#fff; border:1px solid var(--line); border-radius:11px; padding:11px 12px; margin-bottom:8px; cursor:pointer; transition:.15s; }
     .area:hover,.area:focus-visible { border-color:#94a3b8; transform:translateY(-1px); outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.12); }
     .area-top { display:flex; justify-content:space-between; gap:10px; font-size:13px; font-weight:700; }
@@ -43,7 +59,7 @@
     .popup-note { margin-top:8px; padding-top:8px; border-top:1px solid #e2e8f0; color:#64748b; font-size:11px; line-height:1.4; }
     .circle-center-marker { width:12px; height:12px; border-radius:50%; background:#fff; border:3px solid #2563eb; box-shadow:0 1px 6px rgba(15,23,42,.35); box-sizing:border-box; }
     .circle-center-marker.overlap { border-color:#f97316; }
-    @media (max-width:600px) { .panel { top:10px; left:10px; width:calc(100vw - 20px); } .body { max-height:48vh; } h1 { font-size:21px; } }
+    @media (max-width:600px) { .panel { top:10px; left:10px; width:calc(100vw - 20px); } .body { max-height:calc(48vh - 69px); } h1 { font-size:21px; } .search-input { font-size:16px; } }
   </style>
   <!-- circle-visual-refresh: 2026-09-19 -->
 </head>
@@ -62,9 +78,22 @@
       <div class="stat"><strong id="areaCount">—</strong><span>Published areas</span></div>
       <div class="stat"><strong id="overlapCount">—</strong><span>Areas with potential overlap</span></div>
     </div>
+    <div class="search" role="search">
+      <label class="visually-hidden" for="areaSearch">Search published areas by Operator ID or Site ID</label>
+      <div class="search-field">
+        <svg class="search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4.5 4.5"/></svg>
+        <input id="areaSearch" class="search-input" type="search" placeholder="Search by Operator ID or Site ID" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-controls="areaList" aria-describedby="areaSearchHint" disabled>
+        <button id="areaSearchClear" class="search-clear" type="button" aria-label="Clear search" hidden><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m3 3 8 8M11 3l-8 8"/></svg></button>
+      </div>
+      <p id="areaSearchHint" class="visually-hidden">Results update as you type. Press Enter to zoom the map to the matching areas, or Escape to clear the search.</p>
+    </div>
     <div class="body">
-      <div class="section-title">Published areas</div>
+      <div class="section-head">
+        <div class="section-title">Published areas</div>
+        <div id="areaSearchStatus" class="search-status" role="status" aria-live="polite"></div>
+      </div>
       <div id="areaList"><div class="area-meta">Loading map data…</div></div>
+      <div id="areaSearchEmpty" class="search-empty" hidden></div>
       <div class="legend">
         <span><i class="dot" style="background:#2563eb"></i>No detected overlap</span>
         <span><i class="dot" style="background:#f97316"></i>Potential overlap</span>
@@ -346,6 +375,246 @@
     }
     // --- reverse-geocode:v3 end -----------------------------------------------
 
+    // Padding that keeps map content in the part of the map the panel does not
+    // cover: beside the panel on wide screens, below it on narrow screens when
+    // there is room, and the whole map otherwise.
+    function uncoveredMapPadding() {
+      const panel = document.querySelector('.panel');
+      const rect = panel ? panel.getBoundingClientRect() : null;
+      const size = map.getSize();
+      if (rect && size.x - rect.right >= 240) return { topLeft:L.point(rect.right + 32, 48), bottomRight:L.point(48, 48), panelAbove:false };
+      if (rect && size.y - rect.bottom >= 160) return { topLeft:L.point(24, rect.bottom + 16), bottomRight:L.point(24, 24), panelAbove:true };
+      return { topLeft:L.point(48, 48), bottomRight:L.point(48, 48), panelAbove:false };
+    }
+
+    // At most one popup waits for the map to settle; a newer request replaces it.
+    let pendingAreaPopup = null;
+
+    function cancelPendingAreaPopup() {
+      if (!pendingAreaPopup) return;
+      map.off('moveend', pendingAreaPopup.open);
+      clearTimeout(pendingAreaPopup.timer);
+      pendingAreaPopup = null;
+    }
+
+    // Fits the map to the given bounds in the uncovered part of the map. When
+    // popupLayer is given, its popup opens once the map has settled, so the
+    // popup is placed from the final view and also lands clear of the panel.
+    function fitMapToAreas(bounds, maxZoom, popupLayer) {
+      cancelPendingAreaPopup();
+      if (!bounds || typeof bounds.isValid !== 'function' || !bounds.isValid()) return;
+      if (popupLayer && typeof popupLayer.getPopup === 'function' && popupLayer.getPopup()) {
+        const pending = { open:null, timer:null };
+        pending.open = () => {
+          if (pendingAreaPopup !== pending) return;
+          cancelPendingAreaPopup();
+          const popup = popupLayer.getPopup();
+          if (!popup) return;
+          const padding = uncoveredMapPadding();
+          // Popups grow upward, and the address row fills in after the popup
+          // opens, often adding a line or two. Below a panel, leave room for that
+          // so the popup's title does not slide back under the panel.
+          popup.options.autoPanPaddingTopLeft = padding.panelAbove ? padding.topLeft.add([0, 40]) : padding.topLeft;
+          popup.options.autoPanPaddingBottomRight = padding.bottomRight;
+          popupLayer.openPopup();
+        };
+        pendingAreaPopup = pending;
+        map.on('moveend', pending.open);
+        // Covers the case where the map does not need to move at all.
+        pending.timer = setTimeout(pending.open, 1000);
+      }
+      const padding = uncoveredMapPadding();
+      map.fitBounds(bounds, { paddingTopLeft:padding.topLeft, paddingBottomRight:padding.bottomRight, maxZoom });
+    }
+
+    // --- area-search start ----------------------------------------------------
+    // Finds published areas by Operator ID and Site ID. Matching ignores case,
+    // accents, spaces and punctuation, so "operator 001" finds "Operator -001".
+    // When no ID contains the whole query, the query can also be an Operator ID
+    // and a Site ID together, in either order ("Operator-001 · CMP-001"): split
+    // at a space or at the "·", "/", "," or "|" separators, one part must be in
+    // the area's Operator ID and the other in its Site ID.
+    const AREA_SEARCH_PARAM = 'search';
+    const AREA_SEARCH_DIM_FACTOR = 0.35;
+    const AREA_SEARCH_URL_DELAY_MS = 300;
+
+    // Keeps letters and digits of any script, so IDs written in other alphabets
+    // stay searchable, and drops accents, spaces and punctuation.
+    function normalizeSearchText(value) {
+      return String(value ?? '')
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}]+/gu, '');
+    }
+
+    function searchTerms(query) {
+      return String(query ?? '').split(/[\s/·,|]+/).map(normalizeSearchText).filter(Boolean);
+    }
+
+    // 2: the whole query is in the Operator ID or the Site ID. 1: the query
+    // splits into a part in one ID and the rest in the other. 0: no match.
+    function areaSearchRank(properties, terms) {
+      if (!terms.length) return 2;
+      const operatorId = normalizeSearchText(properties?.operator_id);
+      const siteId = normalizeSearchText(properties?.site_id);
+      const whole = terms.join('');
+      if (operatorId.includes(whole) || siteId.includes(whole)) return 2;
+      for (let split = 1; split < terms.length; split += 1) {
+        const first = terms.slice(0, split).join('');
+        const rest = terms.slice(split).join('');
+        if ((operatorId.includes(first) && siteId.includes(rest)) || (siteId.includes(first) && operatorId.includes(rest))) return 1;
+      }
+      return 0;
+    }
+
+    // Shows the areas that contain the whole query when there are any, and only
+    // otherwise the areas that pair an Operator ID with a Site ID, so "operator
+    // 001" lists Operator-001's areas, not every operator with a site ending 001.
+    function areaSearchMatches(propertiesList, terms) {
+      const ranks = propertiesList.map(properties => areaSearchRank(properties, terms));
+      const best = Math.max(0, ...ranks);
+      return ranks.map(rank => best > 0 && rank === best);
+    }
+
+    function areaSearchSummary(matchCount, total) {
+      return `${matchCount} of ${total} ${total === 1 ? 'area' : 'areas'}`;
+    }
+
+    function areaSearchEmptyText(query) {
+      return `No published areas match “${String(query ?? '').trim()}”. Check the Operator ID or Site ID, or clear the search.`;
+    }
+
+    // Areas that do not match are dimmed rather than hidden, so operators keep
+    // the surrounding context that overlap awareness depends on. Each path's own
+    // style is remembered, which keeps the transparent outline of a MultiCircle
+    // area transparent while its individual circles are dimmed and restored.
+    function eachAreaPath(item, fn) {
+      if (!item) return;
+      if (typeof item.eachLayer === 'function') item.eachLayer(child => eachAreaPath(child, fn));
+      else fn(item);
+    }
+
+    function setAreaEmphasis(layer, emphasized) {
+      if (!layer) return;
+      const paths = [];
+      eachAreaPath(layer, path => paths.push(path));
+      (layer._individualCircleLayers || []).forEach(circle => eachAreaPath(circle, path => paths.push(path)));
+      paths.forEach(path => {
+        if (typeof path.setStyle !== 'function') return;
+        if (!path._oamSearchStyle) path._oamSearchStyle = { opacity:path.options.opacity, fillOpacity:path.options.fillOpacity };
+        const base = path._oamSearchStyle;
+        path.setStyle(emphasized ? base : { opacity:base.opacity * AREA_SEARCH_DIM_FACTOR, fillOpacity:base.fillOpacity * AREA_SEARCH_DIM_FACTOR });
+      });
+      (layer._circleCenterMarkers || []).forEach(marker => {
+        if (typeof marker.setOpacity === 'function') marker.setOpacity(emphasized ? 1 : AREA_SEARCH_DIM_FACTOR);
+      });
+    }
+
+    // Draws the given areas on top, in feature order: every outline first, then
+    // every individual circle, which is the order the map first drew them in.
+    // Called with every area, it restores that original order, so clicks on
+    // overlapping areas reach the same area they did before any search.
+    function raiseAreas(layers) {
+      const raise = path => { if (typeof path.bringToFront === 'function') path.bringToFront(); };
+      layers.forEach(layer => eachAreaPath(layer, raise));
+      layers.forEach(layer => ((layer && layer._individualCircleLayers) || []).forEach(circle => eachAreaPath(circle, raise)));
+    }
+
+    // Returns true when a shared search link has already set the map view.
+    function setupAreaSearch(features, featureLayers, listItems) {
+      const input = document.getElementById('areaSearch');
+      const clearButton = document.getElementById('areaSearchClear');
+      const status = document.getElementById('areaSearchStatus');
+      const empty = document.getElementById('areaSearchEmpty');
+      if (!input || !clearButton || !status || !empty || !features.length) return false;
+      const matches = features.map(() => true);
+
+      // Mirrors the query into the address bar so a filtered view can be shared.
+      // The update waits for a pause in typing: Safari throws once a page
+      // rewrites its address more than 100 times in 30 seconds, and the address
+      // bar is no help to anyone mid-word.
+      let urlTimer = null;
+      const syncUrl = query => {
+        clearTimeout(urlTimer);
+        urlTimer = setTimeout(() => {
+          try {
+            if (!window.history || typeof window.history.replaceState !== 'function') return;
+            const url = new URL(window.location.href);
+            if (query) url.searchParams.set(AREA_SEARCH_PARAM, query);
+            else url.searchParams.delete(AREA_SEARCH_PARAM);
+            if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url.href);
+          } catch (error) {
+            console.warn('Could not record the search in the address bar:', error);
+          }
+        }, AREA_SEARCH_URL_DELAY_MS);
+      };
+
+      const apply = () => {
+        // A popup still waiting from an earlier search or click no longer applies.
+        cancelPendingAreaPopup();
+        const query = input.value.trim();
+        const terms = searchTerms(query);
+        const filtering = terms.length > 0;
+        const found = areaSearchMatches(features.map(feature => feature.properties), terms);
+        let matchCount = 0;
+        features.forEach((feature, index) => {
+          matches[index] = found[index];
+          if (matches[index]) matchCount += 1;
+          if (listItems[index]) listItems[index].hidden = !matches[index];
+          setAreaEmphasis(featureLayers[index], matches[index]);
+        });
+        // Matches draw above their dimmed neighbours; with no search, every area
+        // goes back to its original drawing order.
+        raiseAreas(filtering ? featureLayers.filter((layer, index) => matches[index]) : featureLayers);
+        clearButton.hidden = input.value === '';
+        status.textContent = filtering ? areaSearchSummary(matchCount, features.length) : '';
+        empty.textContent = filtering && !matchCount ? areaSearchEmptyText(query) : '';
+        empty.hidden = !filtering || matchCount > 0;
+        syncUrl(filtering ? query : '');
+        return matchCount;
+      };
+
+      const zoomToMatches = () => {
+        const matched = featureLayers.filter((layer, index) => layer && matches[index]);
+        if (!matched.length) return;
+        const bounds = L.latLngBounds([]);
+        matched.forEach(layer => bounds.extend(layer.getBounds()));
+        fitMapToAreas(bounds, 15, matched.length === 1 ? matched[0] : null);
+      };
+
+      const clear = () => {
+        input.value = '';
+        apply();
+      };
+
+      input.addEventListener('input', apply);
+      input.addEventListener('keydown', event => {
+        if (event.isComposing) return;
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          zoomToMatches();
+        } else if (event.key === 'Escape' && input.value) {
+          event.preventDefault();
+          clear();
+        }
+      });
+      clearButton.addEventListener('click', () => {
+        clear();
+        input.focus();
+      });
+
+      const sharedQuery = new URL(window.location.href).searchParams.get(AREA_SEARCH_PARAM);
+      if (sharedQuery) input.value = sharedQuery;
+      input.disabled = false;
+      if (apply() > 0 && searchTerms(sharedQuery).length) {
+        zoomToMatches();
+        return true;
+      }
+      return false;
+    }
+    // --- area-search end ------------------------------------------------------
+
     fetch('operational-areas.geojson', { cache:'no-store' })
       .then(r => { if (!r.ok) throw new Error(`Map data returned HTTP ${r.status}`); return r.json(); })
       .then(data => {
@@ -355,6 +624,7 @@
         document.getElementById('overlapCount').textContent = overlapFeatures.length;
         const list = document.getElementById('areaList');
         list.innerHTML = features.length ? '' : '<div class="area-meta">No operational areas have been published yet.</div>';
+        const listItems = [];
 
         const layers = L.geoJSON(data, {
           style: feature => {
@@ -429,13 +699,15 @@
           item.addEventListener('click', () => {
             const layer = layers.getLayers()[i];
             if (!layer) return;
-            map.fitBounds(layer.getBounds(), { padding:[80,80], maxZoom:15 });
-            layer.openPopup();
+            fitMapToAreas(layer.getBounds(), 15, layer);
           });
+          listItems[i] = item;
           list.appendChild(item);
         });
-        const bounds = layers.getBounds();
-        if (bounds.isValid()) map.fitBounds(bounds, { padding:[60,60], maxZoom:12 });
+        const geoJsonLayers = layers.getLayers();
+        const featureLayers = features.map(feature => geoJsonLayers.find(layer => layer.feature === feature) || null);
+        // A shared search link opens on its matching areas; otherwise show every area.
+        if (!setupAreaSearch(features, featureLayers, listItems)) fitMapToAreas(layers.getBounds(), 12);
       })
       .catch(error => {
         console.error(error);

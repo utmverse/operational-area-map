@@ -64,6 +64,15 @@ For circular operational areas, the published GeoJSON `geometry` is a polygon ap
 
 This allows the map and overlap analysis to use standard GeoJSON while retaining the original center-point-and-radius representation.
 
+## Finding an area on the map
+
+Use the search box on the map to find published areas by Operator ID or Site ID.
+
+- Matching ignores case, spaces and punctuation, so `operator 001` finds `Operator -001`. You can enter both IDs at once, for example `Operator-001 CMP-001`.
+- The list shows only the matching areas. On the map, the other areas stay visible but faded, so nearby areas remain in view.
+- Press **Enter** to zoom the map to the matching areas. When only one area matches, its details open. Press **Escape** or the clear button to start again.
+- The address bar keeps your search, so you can share a link to it, for example `https://utmverse.github.io/operational-area-map/?search=Operator-001`.
+
 ## Important
 
 The submission tool is the preferred operator interface. Operators do not need to hand-author GeoJSON.

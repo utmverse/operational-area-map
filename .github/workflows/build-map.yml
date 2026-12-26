@@ -19,6 +19,7 @@ on:
       - "scripts/fix_geometry_overlap_ui.py"
       - "scripts/simplify_operational_area_popup.py"
       - "scripts/address_lookup_test.mjs"
+      - "scripts/area_search_test.mjs"
       - ".github/workflows/build-map.yml"
   repository_dispatch:
     types: [operational-area-published]
@@ -71,6 +72,9 @@ jobs:
 
       - name: Test address lookup
         run: node scripts/address_lookup_test.mjs _site/index.html
+
+      - name: Test area search
+        run: node scripts/area_search_test.mjs _site/index.html
 
       - name: Validate submission page
         run: |
