@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths:
+      - "README.md"
       - "index.html"
       - "submit.html"
       - "operational-areas/**/*.geojson"
@@ -128,6 +129,22 @@ jobs:
           grep -Fq "bindPopupAddressLookup(layer)" _site/index.html
           grep -Fq "bindPopupAddressLookup(circleLayer)" _site/index.html
           echo "Map page validation passed."
+
+      - name: Check release label matches README
+        run: |
+          version=$(grep -m1 -E '^> \*\*Status:\*\*' README.md | grep -oE 'Beta [0-9]+(\.[0-9]+)+' | cut -d' ' -f2)
+          if [ -z "$version" ]; then
+            echo "ERROR: the README status line does not state a Beta version, for example 'Beta 0.1'"
+            exit 1
+          fi
+          for page in _site/index.html _site/submit.html; do
+            labels=$(grep -o '<span class="release-label">[^<]*</span>' "$page" || true)
+            if [ "$labels" != "<span class=\"release-label\">Beta $version</span>" ]; then
+              echo "ERROR: $page must show exactly one release label 'Beta $version' to match README.md; found: ${labels:-none}"
+              exit 1
+            fi
+          done
+          echo "Release label Beta $version matches README.md on both pages."
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

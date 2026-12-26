@@ -2,7 +2,7 @@
 
 A GitHub-native tool, now in Beta, for publishing **minimum necessary UAS operational-area information** so operators can identify potential geographic overlap and determine when operational-practicality coordination may be needed.
 
-> **Status:** Technical Committee Beta  \
+> **Status:** Technical Committee Beta 0.1  \
 > **Format:** GeoJSON  \
 > **Repository model:** GitHub + Pull Requests + GitHub Actions  \
 > **Scope:** Awareness and information sharing — not operational approval or coordination authority
