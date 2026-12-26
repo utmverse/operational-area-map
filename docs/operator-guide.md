@@ -1,6 +1,6 @@
 # Operator Guide
 
-## Current POC workflow
+## Current Beta workflow
 
 1. Open the shared map or submission tool.
 2. In the submission tool, choose one of the supported drawing options:
@@ -44,7 +44,7 @@ If an area that includes uploads is too detailed to prefill through a GitHub lin
 
 ## Geometry handling
 
-The POC accepts:
+The Beta accepts:
 
 - `Polygon`
 - `MultiPolygon`

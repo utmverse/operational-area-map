@@ -1,8 +1,8 @@
 # Operational Area Map
 
-A GitHub-native proof of concept for publishing **minimum necessary UAS operational-area information** so operators can identify potential geographic overlap and determine when operational-practicality coordination may be needed.
+A GitHub-native tool, now in Beta, for publishing **minimum necessary UAS operational-area information** so operators can identify potential geographic overlap and determine when operational-practicality coordination may be needed.
 
-> **Status:** Technical Committee Proof of Concept  \
+> **Status:** Technical Committee Beta  \
 > **Format:** GeoJSON  \
 > **Repository model:** GitHub + Pull Requests + GitHub Actions  \
 > **Scope:** Awareness and information sharing — not operational approval or coordination authority
@@ -113,7 +113,7 @@ The interactive map is published through GitHub Pages from the repository's `mai
 
 ## Minimum information
 
-The POC intentionally limits the published information to what is useful for overlap awareness.
+The Beta intentionally limits the published information to what is useful for overlap awareness.
 
 | Field | Required | Purpose |
 |---|---:|---|

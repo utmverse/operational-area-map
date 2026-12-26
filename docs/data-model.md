@@ -19,7 +19,7 @@ Each published operational area is represented by one GeoJSON `Feature`.
 
 ## Geometry
 
-The POC accepts:
+The Beta accepts:
 
 - `Polygon`
 - `MultiPolygon`
