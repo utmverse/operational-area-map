@@ -107,6 +107,8 @@ The two San Jose demonstration areas intentionally overlap so the automated over
 
 The interactive map is published through GitHub Pages from the repository's `main` branch. It displays the published areas, potential-overlap status, effective dates, and the mock coordination contact information.
 
+Search by Operator ID or Site ID to find an area, and share a link to the results. See [Finding an area on the map](docs/operator-guide.md#finding-an-area-on-the-map).
+
 **[Open the Shared Operational Area Map →](https://utmverse.github.io/operational-area-map/)**
 
 **[Submit an Operational Area →](https://utmverse.github.io/operational-area-map/submit.html)**
