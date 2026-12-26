@@ -1,6 +1,6 @@
 # Architecture
 
-## POC architecture
+## Beta architecture
 
 ```text
                  ┌─────────────────────┐

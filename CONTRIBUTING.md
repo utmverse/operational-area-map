@@ -4,7 +4,7 @@
 
 Operators should publish and update their operational areas with the **[Operational Area Submission Tool](https://utmverse.github.io/operational-area-map/submit.html)**. Never edit or submit another operator's data.
 
-For the POC:
+For the Beta:
 
 1. Open the submission tool.
 2. Draw a polygon, rectangle or circle, or upload GeoJSON, KML or KMZ files. You do not need to write GeoJSON yourself.
