@@ -109,6 +109,8 @@ The interactive map is published through GitHub Pages from the repository's `mai
 
 Search by Operator ID or Site ID to find an area, and share a link to the results. See [Finding an area on the map](docs/operator-guide.md#finding-an-area-on-the-map).
 
+A deployment in a private repository asks visitors to sign in with GitHub first, and only accounts with access to the repository can see the map. See [Private deployment](docs/private-access.md).
+
 **[Open the Shared Operational Area Map →](https://utmverse.github.io/operational-area-map/)**
 
 **[Submit an Operational Area →](https://utmverse.github.io/operational-area-map/submit.html)**
@@ -168,9 +170,16 @@ operational-area-map/
 ├── docs/
 │   ├── architecture.md
 │   ├── data-model.md
-│   └── operator-guide.md
+│   ├── operator-guide.md
+│   └── private-access.md
+│
+├── supabase/
+│   └── setup.sql
 │
 ├── index.html
+├── submit.html
+├── auth.js
+├── config.js
 └── .github/
     ├── ISSUE_TEMPLATE/
     │   └── operational-area.md
@@ -178,7 +187,8 @@ operational-area-map/
     └── workflows/
         ├── process-operational-area-submission.yml
         ├── validate.yml
-        └── build-map.yml
+        ├── build-map.yml
+        └── sync-map-access.yml
 ```
 
 ## Design principles

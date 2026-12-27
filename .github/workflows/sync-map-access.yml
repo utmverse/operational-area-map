@@ -1,0 +1,51 @@
+name: Sync Map Access
+
+# Copies the list of GitHub accounts with access to this repository into
+# Supabase, which uses it to decide who may see the private map. Run it from
+# the Actions tab right after giving or removing someone's access; otherwise it
+# catches up within the hour.
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      allow_large_removal:
+        description: "Allow removing more than half the list (only when that many people really lost access)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-map-access
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    # Only a private deployment, with Supabase set up, has an access list.
+    if: vars.SUPABASE_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Sync repository access to Supabase
+        env:
+          # Uses the workflow's own token, or the fine-grained token in the
+          # MAP_ACCESS_GITHUB_TOKEN secret when one is set (needed if GitHub does
+          # not let the workflow token list the repository's collaborators).
+          GITHUB_TOKEN: ${{ secrets.MAP_ACCESS_GITHUB_TOKEN || github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          # A sync that would remove more than half the list stops, in case GitHub's
+          # answer is incomplete, unless a maintainer ticks this on a manual run.
+          MAP_ACCESS_ALLOW_LARGE_REMOVAL: ${{ inputs.allow_large_removal }}
+        run: python scripts/private_map.py sync-access

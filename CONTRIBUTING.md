@@ -6,7 +6,7 @@ Operators should publish and update their operational areas with the **[Operatio
 
 For the Beta:
 
-1. Open the submission tool.
+1. Open the submission tool. If your deployment is private, sign in with the GitHub account that has access to the repository.
 2. Draw a polygon, rectangle or circle, or upload GeoJSON, KML or KMZ files. You do not need to write GeoJSON yourself.
 3. Enter the Operator ID, Site / Area ID and Metro / Locality, plus the optional coordination contact and effective dates. Use the correct Operator ID and Site ID (see [Operator ID and Site ID](#operator-id-and-site-id)).
 4. Tick both confirmations: that the submission contains only the minimum necessary information, and that you are authorized to publish it on behalf of the operator.

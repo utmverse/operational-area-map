@@ -7,6 +7,8 @@ on:
       - "README.md"
       - "index.html"
       - "submit.html"
+      - "auth.js"
+      - "config.js"
       - "operational-areas/**/*.geojson"
       - "scripts/build_map_data.py"
       - "scripts/check_overlap.py"
@@ -20,6 +22,10 @@ on:
       - "scripts/simplify_operational_area_popup.py"
       - "scripts/address_lookup_test.mjs"
       - "scripts/area_search_test.mjs"
+      - "scripts/private_map.py"
+      - "scripts/test_private_map.py"
+      - "scripts/check_subresource_integrity.py"
+      - "scripts/test_check_subresource_integrity.py"
       - ".github/workflows/build-map.yml"
   repository_dispatch:
     types: [operational-area-published]
@@ -52,10 +58,40 @@ jobs:
       - name: Test overlap semantics
         run: python scripts/test_overlap_semantics.py
 
+      - name: Test private map support
+        run: |
+          python scripts/test_private_map.py
+          python scripts/test_check_subresource_integrity.py
+
       - name: Build shared GeoJSON
         run: python scripts/build_map_data.py --output map/operational-areas.geojson
 
+      # A private repository keeps its map data off GitHub Pages, which is always
+      # public, and serves it from Supabase to signed-in GitHub accounts instead.
+      # This step fails rather than publish a private repository's data openly,
+      # or serve the private map from the organization's shared github.io address.
+      - name: Read the Pages site address
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Decide map access mode
+        id: access
+        env:
+          REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
+          PAGES_HOST: ${{ steps.pages.outputs.host }}
+          MAP_ALLOW_SHARED_ORIGIN: ${{ vars.MAP_ALLOW_SHARED_ORIGIN }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: python scripts/private_map.py check-mode
+
+      # The mode is already decided, so this step and the page scripts it runs
+      # never see the secret key. config.js gets only public settings.
       - name: Prepare Pages site
+        env:
+          MAP_ACCESS_MODE: ${{ steps.access.outputs.mode }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
         run: |
           rm -rf _site
           mkdir -p _site
@@ -68,7 +104,11 @@ jobs:
           python scripts/fix_multicircle_visual_rendering.py _site/index.html
           python scripts/fix_geometry_overlap_ui.py _site/index.html
           python scripts/simplify_operational_area_popup.py _site/index.html
-          cp map/operational-areas.geojson _site/operational-areas.geojson
+          cp auth.js _site/auth.js
+          python scripts/private_map.py write-config _site/config.js
+          if [ "$MAP_ACCESS_MODE" = "public" ]; then
+            cp map/operational-areas.geojson _site/operational-areas.geojson
+          fi
 
       - name: Test address lookup
         run: node scripts/address_lookup_test.mjs _site/index.html
@@ -149,6 +189,48 @@ jobs:
             fi
           done
           echo "Release label Beta $version matches README.md on both pages."
+
+      # The sign-in session lives in the browser, so every third-party file the
+      # pages load must be pinned by a hash that the browser verifies.
+      - name: Check third-party files are pinned
+        run: python scripts/check_subresource_integrity.py _site/index.html _site/submit.html _site/auth.js
+
+      - name: Check where the map data is published
+        env:
+          MAP_ACCESS_MODE: ${{ steps.access.outputs.mode }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          test -s _site/auth.js
+          test -s _site/config.js
+          for page in _site/index.html _site/submit.html; do
+            grep -Fq '<script src="config.js"></script>' "$page"
+            grep -Fq '<script src="auth.js"></script>' "$page"
+          done
+          if [ -n "$SUPABASE_SECRET_KEY" ] && grep -rFq -- "$SUPABASE_SECRET_KEY" _site; then
+            echo "ERROR: the Supabase secret key must never be published"
+            exit 1
+          fi
+          if [ "$MAP_ACCESS_MODE" = "private" ]; then
+            if find _site -name '*.geojson' | grep -q .; then
+              echo "ERROR: a private map must not publish GeoJSON on GitHub Pages"
+              exit 1
+            fi
+            grep -Fq '"supabaseUrl"' _site/config.js
+            echo "Private map: no map data on Pages; visitors sign in with GitHub."
+          else
+            test -s _site/operational-areas.geojson
+            echo "Public map: map data published on Pages."
+          fi
+
+      # Only the default branch updates the live data. A manual run from another
+      # branch still builds and checks everything, but must not overwrite the map
+      # (the Pages environment would refuse that branch's deploy anyway).
+      - name: Publish map data to Supabase
+        if: steps.access.outputs.mode == 'private' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: python scripts/private_map.py publish map/operational-areas.geojson
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
